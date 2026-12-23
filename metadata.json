@@ -1,0 +1,6 @@
+{
+  "name": "PrintSetu Admin",
+  "description": "Private owner remote console for PrintSetu v13.0 — manage users, license keys, UPI payments, maintenance mode, forced updates, broadcasts, support tickets, and global Admin Gmail OTP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

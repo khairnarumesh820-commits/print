@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">PrintSetu Admin</string>
+    <string name="app_tagline">v13.0 • Global OTP &amp; Owner Remote Control</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_users">Users</string>
+    <string name="nav_payments">Pay</string>
+    <string name="nav_control">Control</string>
+    <string name="nav_tickets">Tickets</string>
+
+    <!-- Common Actions -->
+    <string name="action_sync">Sync</string>
+    <string name="action_logout">Logout</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_close">Close</string>
+    <string name="action_unlock">Unlock</string>
+    <string name="action_connect">Connect &amp; Open Control Panel</string>
+    <string name="action_connecting">Connecting…</string>
+
+    <!-- Lock Gate -->
+    <string name="lock_title">Admin Console Locked</string>
+    <string name="lock_subtitle">Authenticate with your fingerprint, face, or device PIN to access PrintSetu Owner Controls.</string>
+    <string name="lock_biometric_title">Unlock PrintSetu Admin</string>
+    <string name="lock_biometric_subtitle">Verify it is you to open your remote console</string>
+    <string name="lock_logout_hint">Switch or Disconnect Account</string>
+
+    <!-- Connect Screen -->
+    <string name="connect_title">Connect Owner Remote Console</string>
+    <string name="connect_desc">Use your Cloudflare Worker Proxy URL and APP_ADMIN_TOKEN with customer PCs so your Firebase Secret never lives on your phone or inside any .exe.</string>
+    <string name="connect_mode_label">Connection Mode</string>
+    <string name="connect_mode_proxy">Cloudflare Worker Proxy (Recommended)</string>
+    <string name="connect_mode_firebase">Direct Firebase RTDB URL + Secret</string>
+    <string name="connect_security_warning">Never share this app, its link, or your APP_ADMIN_TOKEN. Use only on your private mobile device.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_app_logo">PrintSetu Admin logo</string>
+    <string name="cd_toggle_secret">Toggle secret visibility</string>
+    <string name="cd_sync">Sync live data</string>
+    <string name="cd_settings">Open settings and theme</string>
+    <string name="cd_copy_key">Copy license key</string>
+    <string name="cd_edit_user">Edit user details</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_lock_icon">Security lock</string>
+</resources>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PrintSetu Admin" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon192.png" />
+  <link rel="apple-touch-icon" href="icon256.png" />
+  <title>PrintSetu Owner — Mobile Admin v13.0</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #070d19; color: #f8fafc; padding-bottom: 78px; -webkit-tap-highlight-color: transparent; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { font-size: 16px; font-weight: 900; color: #38bdf8; }
+    .brand small { display: block; font-size: 10px; color: #94a3b8; font-weight: 700; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 14px; color: #38bdf8; }
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin: 9px 0 4px; }
+    .inp, select, textarea {
+      width: 100%; background: #090e1a; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 10px; padding: 10px 11px; font-size: 14px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
+    .kpi .v { font-size: 22px; font-weight: 900; color: #38bdf8; }
+    .kpi .l { font-size: 10.5px; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 13px; font-size: 13px; font-weight: 800;
+      cursor: pointer; color: #fff; background: #2563eb; width: 100%;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; width: auto; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-amber { background: #d97706; }
+    .btn-purple { background: #7c3aed; }
+    .btn-teal { background: #0d9488; }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #1e293b; color: #cbd5e1; white-space: nowrap;
+    }
+    .pill-ok { background: rgba(22,163,74,0.22); color: #4ade80; border: 1px solid #16a34a; }
+    .pill-bad { background: rgba(220,38,38,0.22); color: #fca5a5; border: 1px solid #dc2626; }
+    .pill-warn { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid #eab308; }
+    .item {
+      background: #090e1a; border: 1px solid #1e293b; border-radius: 11px;
+      padding: 11px; margin-bottom: 9px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .hint { font-size: 11px; color: #94a3b8; margin-top: 6px; line-height: 1.45; }
+    .err-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+      background: rgba(220,38,38,0.16); border: 1px solid #dc2626;
+      color: #fca5a5; font-size: 12px; font-weight: 700;
+    }
+    .bnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.98); border-top: 1px solid #1e293b;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bnav button {
+      background: transparent; border: none; color: #94a3b8;
+      padding: 9px 2px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .bnav button.active { color: #38bdf8; background: rgba(56, 189, 248, 0.1); }
+    .bnav button span { display: block; font-size: 16px; margin-bottom: 2px; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 50;
+      background: #16a34a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+      max-width: 92vw; text-align: center;
+    }
+    .toast.err { background: #dc2626; }
+    pre.diag {
+      white-space: pre-wrap; word-break: break-all; background: #050811;
+      border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 11px; color: #7dd3fc;
+    }
+    .install-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(37,99,235,0.16); border: 1px solid #3b82f6; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 12px;
+    }
+    .secret-wrap { display: flex; gap: 6px; align-items: center; }
+    .secret-wrap .inp { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">PrintSetu Mobile Admin<small>v13.0 • Global OTP & Owner Remote Control</small></div>
+    <div style="display:flex;gap:6px;">
+      <button id="refreshAllBtn" class="btn btn-sm btn-dark hidden" type="button">↻ Sync</button>
+      <button id="logoutBtn" class="btn btn-sm btn-red hidden" type="button">Logout</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- LOGIN / CONNECT SCREEN -->
+  <div id="loginView" class="wrap" style="padding-top:20px;">
+    <div id="installBanner" class="install-bar hidden">
+      <span>📲 <strong>Install App</strong> — Home Screen var icon add kara!</span>
+      <button id="installAppBtn" class="btn btn-sm btn-green" type="button">Install</button>
+    </div>
+
+    <div class="card" style="border-color:#2563eb;">
+      <h3>🔐 Connect Owner Remote Console</h3>
+      <p class="hint" style="margin:0 0 8px;">
+        Customer PCs sobat <strong>Cloudflare Worker Proxy URL + APP_ADMIN_TOKEN</strong> vapra (mhanje Firebase Secret phone var kiva .exe madhe rahat nahi).
+      </p>
+      <label class="lbl" for="connMode">Connection Mode:</label>
+      <select id="connMode">
+        <option value="proxy" selected>🛡️ Cloudflare Worker Proxy (Recommended)</option>
+        <option value="firebase">🔥 Direct Firebase RTDB URL + Secret</option>
+      </select>
+
+      <label class="lbl" id="urlLbl" for="connUrl">Worker Proxy Base URL (e.g. https://printsetu-proxy.workers.dev):</label>
+      <input id="connUrl" class="inp" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" />
+
+      <label class="lbl" id="secretLbl" for="connSecret">Admin Token (APP_ADMIN_TOKEN):</label>
+      <div class="secret-wrap">
+        <input id="connSecret" type="password" class="inp" placeholder="Enter APP_ADMIN_TOKEN" autocomplete="off" />
+        <button id="toggleSecretBtn" type="button" class="btn btn-sm btn-dark">👁️</button>
+      </div>
+
+      <div id="connErr" class="err-box hidden"></div>
+      <button id="connectBtn" class="btn btn-green" style="margin-top:12px;" type="button">🔓 Connect &amp; Open Control Panel</button>
+
+      <p class="hint" style="color:#fbbf24;margin-top:10px;">
+        Hi link / ZIP file kiva APP_ADMIN_TOKEN konalahi share karu naka. Fakta swataachya mobile var vapra.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP TABS -->
+  <div id="appView" class="wrap hidden">
+    <!-- TAB 1: HOME / KPIs -->
+    <div id="tab-home" class="tab-pane">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="v" id="kTotal">0</div><div class="l">Total Users</div></div>
+        <div class="kpi"><div class="v" id="kActive" style="color:#4ade80;">0</div><div class="l">Active Users</div></div>
+        <div class="kpi"><div class="v" id="kExpiring" style="color:#fde047;">0</div><div class="l">Expiring ≤ 7 Days</div></div>
+        <div class="kpi"><div class="v" id="kPending" style="color:#fb923c;">0</div><div class="l">Pending Payments</div></div>
+        <div class="kpi"><div class="v" id="kRevenue" style="color:#4ade80;">₹0</div><div class="l">Total Revenue</div></div>
+        <div class="kpi"><div class="v" id="kTickets" style="color:#38bdf8;">0</div><div class="l">Open Tickets</div></div>
+      </div>
+
+      <div class="card">
+        <h3>⚡ Quick Emergency Switches</h3>
+        <div class="row-2">
+          <button id="quickMaintToggle" class="btn btn-dark" type="button">🛠️ Maintenance: OFF</button>
+          <button id="quickFreeToggle" class="btn btn-green" type="button">💰 Paid Mode: ON</button>
+        </div>
+        <button id="quickOtpToggle" class="btn btn-dark" type="button" style="margin-top:8px;">📧 Global Admin Gmail OTP: OFF</button>
+        <div id="expiringListBox" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: USERS -->
+    <div id="tab-users" class="tab-pane hidden">
+      <div class="card">
+        <h3>➕ Add New User (Finite Credits Only)</h3>
+        <div class="row-2">
+          <input id="nuName" class="inp" placeholder="Shop / User Name" />
+          <input id="nuPhone" class="inp" placeholder="10-Digit Mobile" inputmode="numeric" maxlength="12" />
+        </div>
+        <div class="row-2" style="margin-top:8px;">
+          <input id="nuDays" class="inp" type="number" min="1" value="365" placeholder="Days (e.g. 30/365)" />
+          <input id="nuCredits" class="inp" type="number" min="0" value="50" placeholder="Exact Credits" />
+        </div>
+        <div class="row-2" style="margin-top:8px;">
+          <input id="nuAmount" class="inp" type="number" min="0" value="500" placeholder="Amount ₹" />
+          <input id="nuPin" class="inp" placeholder="Unique PIN (recommended)" inputmode="numeric" />
+        </div>
+        <div class="hint">Tip: Ekach divashi 2 navin users add kartana vegla PIN taka (nahitar same Direct Key banel).</div>
+        <button id="addUserBtn" class="btn btn-green" style="margin-top:10px;" type="button">🔑 Generate Key &amp; Save User</button>
+      </div>
+      <div class="card">
+        <h3>👥 Manage Users</h3>
+        <input id="userSearch" class="inp" placeholder="Search name / mobile / key..." style="margin-bottom:10px;" />
+        <div id="usersList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PAYMENTS -->
+    <div id="tab-pay" class="tab-pane hidden">
+      <div class="card">
+        <h3>💳 UPI Recharge &amp; Scan Unlock Requests</h3>
+        <div class="hint" style="margin:0 0 8px;">Approve karaychya aadhi bank / PhonePe Business / Vyapar app madhe UTR &amp; amount verify kara.</div>
+        <div id="payList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CONTROL -->
+    <div id="tab-ctrl" class="tab-pane hidden">
+      <div class="card" style="border-color:#22c55e;">
+        <h3>💰 Minimum Recharge Amount (₹)</h3>
+        <div class="row-2">
+          <input id="minRechargeInp" class="inp" type="number" min="1" max="50000" value="1" placeholder="Min ₹ (e.g. 1 / 50)" />
+          <button id="saveMinRechargeBtn" class="btn btn-green" type="button">💾 Save Min ₹</button>
+        </div>
+        <div class="hint">Sarv customer PCs var hya peksha kami recharge amount takta yenar nahi.</div>
+      </div>
+
+      <div class="card" style="border-color:#38bdf8;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <h3 style="margin:0;">📧 Global Admin Gmail OTP (All .EXE PCs)</h3>
+          <span id="otpPolicyBadge" class="pill">OFF</span>
+        </div>
+        <div class="hint" style="margin:0 0 8px;">Saves only ON/OFF switch (+ optional email label) to <code>sagar_studio/admin_2fa_policy</code>. Webhook URL and secret stay safely inside Cloudflare Worker!</div>
+        <label class="lbl" for="otpDisplayEmailInp">Display Gmail Label (Optional):</label>
+        <input id="otpDisplayEmailInp" class="inp" placeholder="e.g. u***@gmail.com" autocomplete="off" />
+        <div class="row-2" style="margin-top:10px;">
+          <button id="otpPolicyOnBtn" class="btn btn-green" type="button">Turn OTP ON (All PCs)</button>
+          <button id="otpPolicyOffBtn" class="btn btn-red" type="button">Turn OTP OFF</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#f59e0b;">
+        <h3>🛠️ Remote Maintenance Switch</h3>
+        <label class="lbl" for="maintMsgEn">English Message:</label>
+        <input id="maintMsgEn" class="inp" placeholder="Server maintenance in progress. Please try shortly." />
+        <label class="lbl" for="maintMsgMr">Marathi Message:</label>
+        <input id="maintMsgMr" class="inp" placeholder="Server dekhbhal suru ahe. Krupaya thodya velane try kara." />
+        <div class="row-2" style="margin-top:10px;">
+          <button id="maintOnBtn" class="btn btn-red" type="button">Turn Maintenance ON</button>
+          <button id="maintOffBtn" class="btn btn-green" type="button">Turn Maintenance OFF</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#a855f7;">
+        <h3>⬆️ Remote Update / Force-Update Push</h3>
+        <div class="row-2">
+          <input id="updVer" class="inp" placeholder="Version (e.g. 13.0.0)" />
+          <select id="updForce">
+            <option value="false">Soft Alert (Dismissible)</option>
+            <option value="true">FORCE UPDATE (Mandatory Lock)</option>
+          </select>
+        </div>
+        <label class="lbl" for="updUrl">Download URL:</label>
+        <input id="updUrl" class="inp" placeholder="https://drive.google.com/..." />
+        <label class="lbl" for="updNote">Release Note:</label>
+        <input id="updNote" class="inp" placeholder="Important bug fix & speed update" />
+        <div class="row-2" style="margin-top:10px;">
+          <button id="pushUpdBtn" class="btn btn-purple" type="button">⬆️ Push Update</button>
+          <button id="clearUpdBtn" class="btn btn-dark" type="button">Clear Alert</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📢 Live Broadcast Notice</h3>
+        <input id="bcMsg" class="inp" placeholder="Enter notice for all active PCs..." />
+        <div class="row-2" style="margin-top:10px;">
+          <button id="pushBcBtn" class="btn btn-teal" type="button">Send Broadcast</button>
+          <button id="clearBcBtn" class="btn btn-dark" type="button">Clear Notice</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SUPPORT TICKETS -->
+    <div id="tab-tkt" class="tab-pane hidden">
+      <div class="card">
+        <h3>💬 Support Tickets &amp; Diagnostics</h3>
+        <div id="tktList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottomNav" class="bnav hidden">
+    <button data-tab="home" class="active" type="button"><span>📊</span>Home</button>
+    <button data-tab="users" type="button"><span>👥</span>Users</button>
+    <button data-tab="pay" type="button"><span>💳</span>Pay</button>
+    <button data-tab="ctrl" type="button"><span>🛠️</span>Control</button>
+    <button data-tab="tkt" type="button"><span>💬</span>Tickets</button>
+  </div>
+
+  <script>
+    // Matches studio.js LICENSE_SIGNING_SECRET & computeDirectLicenseKey() prefix ("DIRECT|")
+    const SIGNING_SECRET = "SAGAR_PATANE_CSC_2026_UMESH_7057540433_PRO_LOCK";
+    const LS_KEY = "ps_mobile_admin_conn_v13";
+    const st = { mode: "proxy", url: "", secret: "", users: [], pays: [], tickets: [], upi: {}, maint: {}, upd: {}, otpPolicy: { gmailOtpRequired: false, displayEmail: "" } };
+    let _deferredInstall = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const todayYmd = () => {
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const addDaysYmd = (baseYmd, days) => {
+      const s = baseYmd && baseYmd.length === 8 ? baseYmd : todayYmd();
+      const dt = new Date(Number(s.slice(0, 4)), Number(s.slice(4, 6)) - 1, Number(s.slice(6, 8)));
+      dt.setDate(dt.getDate() + Number(days || 0));
+      return `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, "0")}${String(dt.getDate()).padStart(2, "0")}`;
+    };
+    const fmtYmd = (y) => (y && String(y).length === 8 ? `${y.slice(6, 8)}/${y.slice(4, 6)}/${y.slice(0, 4)}` : "--");
+    const safeKey = (k) => String(k || "").replace(/[.#$\[\]\/]/g, "_");
+    const normMob = (r) => {
+      let d = String(r || "").replace(/\D/g, "");
+      if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+      if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+      return d.length === 10 ? d : "";
+    };
+
+    function toast(msg, isErr = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.toggle("err", isErr);
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function updateConnLabels() {
+      const isP = $("connMode").value === "proxy";
+      $("urlLbl").textContent = isP ? "Worker Proxy Base URL (e.g. https://printsetu-proxy.workers.dev):" : "Firebase RTDB URL (e.g. https://your-db.firebaseio.com):";
+      $("connUrl").placeholder = isP ? "https://your-worker.workers.dev" : "https://your-project-default-rtdb.firebaseio.com";
+      $("secretLbl").textContent = isP ? "Admin Token (APP_ADMIN_TOKEN):" : "Firebase Database Secret (optional if rules open):";
+      $("connSecret").placeholder = isP ? "Enter APP_ADMIN_TOKEN" : "Enter Firebase DB Secret";
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    // FIXED v13.0: Uses "DIRECT|" prefix — exact match with studio.js & electron-main.js!
+    async function makeDirectKey(expYmd, pin) {
+      const cleanPin = String(pin || "").trim();
+      const mask = "F"; // passport + pvc + printExport + aiApi
+      const pFlag = cleanPin ? "1" : "0";
+      const hash = (await sha256Hex(`DIRECT|${expYmd}|${mask}|${pFlag}|${cleanPin}|${SIGNING_SECRET}`)).slice(0, 8);
+      return `SAGAR-D-${expYmd}-${mask}${pFlag}-${hash}`;
+    }
+
+    async function dbReq(method, path, data = undefined) {
+      const clean = String(path || "").replace(/^\/+/, "");
+      let res;
+      if (st.mode === "proxy") {
+        res = await fetch(`${st.url}/api/db?path=${encodeURIComponent(clean)}`, {
+          method,
+          headers: {
+            "X-PrintSetu-Admin-Token": st.secret,
+            ...(method !== "GET" ? { "Content-Type": "application/json" } : {})
+          },
+          body: method !== "GET" ? JSON.stringify(data ?? null) : undefined
+        });
+      } else {
+        const auth = st.secret ? `?auth=${encodeURIComponent(st.secret)}` : "";
+        res = await fetch(`${st.url}/${clean}.json${auth}`, {
+          method,
+          headers: method !== "GET" ? { "Content-Type": "application/json" } : {},
+          body: method !== "GET" ? JSON.stringify(data ?? null) : undefined
+        });
+      }
+      if (res.status === 401) throw new Error("Unauthorized (401) — Wrong APP_ADMIN_TOKEN / Secret!");
+      if (res.status === 403) throw new Error("Forbidden (403) — Use APP_ADMIN_TOKEN, not APP_CLIENT_TOKEN!");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function syncAll(throwOnErr = false) {
+      try {
+        const [uMap, pMap, tMap, upi, maint, upd, otpPol] = await Promise.all([
+          dbReq("GET", "sagar_studio/users"),
+          dbReq("GET", "sagar_studio/payment_requests"),
+          dbReq("GET", "sagar_studio/support_tickets"),
+          dbReq("GET", "sagar_studio/upi_config"),
+          dbReq("GET", "sagar_studio/maintenance"),
+          dbReq("GET", "sagar_studio/app_update"),
+          dbReq("GET", "sagar_studio/admin_2fa_policy")
+        ]);
+        st.users = uMap && typeof uMap === "object" ? Object.values(uMap).filter(Boolean) : [];
+        st.pays = pMap && typeof pMap === "object" ? Object.values(pMap).filter(Boolean).sort((a, b) => String(b.id).localeCompare(String(a.id))) : [];
+        st.tickets = tMap && typeof tMap === "object" ? Object.values(tMap).filter(Boolean).sort((a, b) => String(b.id).localeCompare(String(a.id))) : [];
+        st.upi = upi && typeof upi === "object" ? upi : {};
+        st.maint = maint && typeof maint === "object" ? maint : {};
+        st.upd = upd && typeof upd === "object" ? upd : {};
+        st.otpPolicy = otpPol && typeof otpPol === "object" ? { gmailOtpRequired: Boolean(otpPol.gmailOtpRequired), displayEmail: String(otpPol.displayEmail || "") } : { gmailOtpRequired: false, displayEmail: "" };
+        if ($("otpDisplayEmailInp") && document.activeElement !== $("otpDisplayEmailInp")) {
+          $("otpDisplayEmailInp").value = st.otpPolicy.displayEmail || "";
+        }
+        if ($("minRechargeInp") && st.upi.minRechargeRs) {
+          $("minRechargeInp").value = String(Math.max(1, Math.round(Number(st.upi.minRechargeRs))));
+        }
+        renderAll();
+        toast("Synced live!");
+        return true;
+      } catch (err) {
+        if (throwOnErr) throw err;
+        toast(`Sync failed: ${err.message}`, true);
+        return false;
+      }
+    }
+
+    function renderAll() {
+      const td = todayYmd();
+      const soon = addDaysYmd(td, 7);
+      const active = st.users.filter((u) => !u.blocked && (!u.expiryYmd || u.expiryYmd >= td));
+      const expSoon = st.users.filter((u) => !u.blocked && u.expiryYmd && u.expiryYmd >= td && u.expiryYmd <= soon);
+      const pend = st.pays.filter((p) => p.status === "PENDING");
+      const openT = st.tickets.filter((t) => t.status === "OPEN");
+      const rev = st.users.reduce((s, u) => s + Number(u.amountPaid || 0), 0);
+
+      $("kTotal").textContent = st.users.length;
+      $("kActive").textContent = active.length;
+      $("kExpiring").textContent = expSoon.length;
+      $("kPending").textContent = pend.length;
+      $("kRevenue").textContent = `₹${rev}`;
+      $("kTickets").textContent = openT.length;
+
+      $("quickMaintToggle").textContent = st.maint.active ? "🛠️ Maintenance: ON" : "🛠️ Maintenance: OFF";
+      $("quickMaintToggle").className = st.maint.active ? "btn btn-red" : "btn btn-dark";
+      $("quickFreeToggle").textContent = st.upi.freeModeAllTools ? "🆓 Free Mode: ON" : "💰 Paid Mode: ON";
+      $("quickFreeToggle").className = st.upi.freeModeAllTools ? "btn btn-amber" : "btn btn-green";
+      const otpOn = Boolean(st.otpPolicy?.gmailOtpRequired);
+      $("quickOtpToggle").textContent = otpOn ? "📧 Global Admin Gmail OTP: ON" : "📧 Global Admin Gmail OTP: OFF";
+      $("quickOtpToggle").className = otpOn ? "btn btn-teal" : "btn btn-dark";
+      $("otpPolicyBadge").textContent = otpOn ? "ON (REQUIRED)" : "OFF";
+      $("otpPolicyBadge").className = otpOn ? "pill pill-ok" : "pill";
+
+      $("expiringListBox").innerHTML = expSoon.length
+        ? `<div style="font-size:11px;font-weight:800;color:#fde047;margin-bottom:6px;">Expiring in 7 days:</div>` +
+          expSoon.map((u) => `<div style="font-size:12px;margin-bottom:4px;">• <strong>${esc(u.name)}</strong> (${esc(u.phone || "-")}) — ${fmtYmd(u.expiryYmd)}</div>`).join("")
+        : `<div style="font-size:11.5px;color:#4ade80;">No accounts expiring in the next 7 days.</div>`;
+
+      // Users list (uses data-act delegation instead of inline onclick!)
+      const q = ($("userSearch").value || "").trim().toLowerCase();
+      const filtered = st.users.filter((u) => !q || String(u.name || "").toLowerCase().includes(q) || String(u.phone || "").includes(q) || String(u.key || "").toLowerCase().includes(q));
+      $("usersList").innerHTML = filtered.length ? filtered.map((u) => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <strong>${esc(u.name)}</strong>
+              <div style="font-size:11px;color:#94a3b8;">📱 ${esc(u.phone || "-")} • Exp: ${fmtYmd(u.expiryYmd)}</div>
+              <div style="font-size:10.5px;color:#fde047;font-weight:800;margin-top:2px;">🪙 Credits: ${Number(u.printCredits || 0)} • ₹${Number(u.amountPaid || 0)}</div>
+            </div>
+            <span class="pill ${u.blocked ? "pill-bad" : "pill-ok"}">${u.blocked ? "BLOCKED" : "ACTIVE"}</span>
+          </div>
+          <div style="font-size:10px;color:#a5b4fc;margin-top:4px;word-break:break-all;">${esc(u.key)}</div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-sm btn-green" data-uact="add20" data-key="${esc(u.key)}">+20 Cr</button>
+            <button type="button" class="btn btn-sm btn-amber" data-uact="sub10" data-key="${esc(u.key)}">-10 Cr</button>
+            <button type="button" class="btn btn-sm btn-teal" data-uact="renew30" data-key="${esc(u.key)}">+30d</button>
+            <button type="button" class="btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}" data-uact="block" data-key="${esc(u.key)}">${u.blocked ? "Unblock" : "Block"}</button>
+            <button type="button" class="btn btn-sm btn-dark" data-uact="resetpc" data-key="${esc(u.key)}">Reset PC</button>
+            <button type="button" class="btn btn-sm btn-purple" data-uact="logout" data-key="${esc(u.key)}">Logout</button>
+            <button type="button" class="btn btn-sm btn-teal" data-uact="wa" data-key="${esc(u.key)}">WA</button>
+          </div>
+        </div>
+      `).join("") : `<div style="font-size:12px;color:#94a3b8;">No matching users.</div>`;
+
+      // Payments list
+      $("payList").innerHTML = st.pays.length ? st.pays.map((p) => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <strong>${esc(p.userName)}</strong> — ₹${Number(p.amount || 0)}
+              <div style="font-size:11px;color:#94a3b8;">${p.type === "scan_onetime" ? "SCAN LIFETIME" : `+${Number(p.credits || 0)} Credits`} • UTR: ${esc(p.utr)}</div>
+              <div style="font-size:10px;color:#64748b;">${esc(p.time)}</div>
+            </div>
+            <span class="pill ${p.status === "APPROVED" ? "pill-ok" : p.status === "REJECTED" ? "pill-bad" : "pill-warn"}">${esc(p.status)}</span>
+          </div>
+          ${p.status === "PENDING" ? `<div class="item-actions">
+            <button type="button" class="btn btn-sm btn-green" data-pact="approve" data-pid="${esc(p.id)}">✅ Approve</button>
+            <button type="button" class="btn btn-sm btn-red" data-pact="reject" data-pid="${esc(p.id)}">✕ Reject</button>
+          </div>` : ""}
+        </div>
+      `).join("") : `<div style="font-size:12px;color:#94a3b8;">No payment requests.</div>`;
+
+      // Tickets list
+      $("tktList").innerHTML = st.tickets.length ? st.tickets.map((t) => `
+        <div class="item">
+          <div class="item-head">
+            <div><strong>${esc(t.userName)}</strong> (${esc(t.phone || "-")})<div style="font-size:10px;color:#64748b;">${esc(t.time)}</div></div>
+            <span class="pill ${t.status === "RESOLVED" ? "pill-ok" : "pill-warn"}">${esc(t.status)}</span>
+          </div>
+          <div style="font-size:12.5px;margin-top:6px;">${esc(t.message)}</div>
+          ${t.diagnostics ? `<pre class="diag">${esc(JSON.stringify(t.diagnostics, null, 2))}</pre>` : ""}
+          <div class="item-actions">
+            ${t.status !== "RESOLVED" ? `<button type="button" class="btn btn-sm btn-green" data-tact="resolve" data-tid="${esc(t.id)}">✅ Resolve</button>` : ""}
+            <button type="button" class="btn btn-sm btn-teal" data-tact="wa" data-phone="${esc(t.phone || "")}" data-name="${esc(t.userName || "")}">WA Reply</button>
+          </div>
+        </div>
+      `).join("") : `<div style="font-size:12px;color:#94a3b8;">No support tickets.</div>`;
+    }
+
+    // FIXED v13.0: Fresh GET before updating user record (prevents overwriting live print deductions!)
+    async function mutateUser(key, fn) {
+      try {
+        const sKey = safeKey(key);
+        const fresh = await dbReq("GET", `sagar_studio/users/${sKey}`);
+        if (!fresh || typeof fresh !== "object") return toast("User not found on server!", true);
+        fn(fresh);
+        await dbReq("PUT", `sagar_studio/users/${sKey}`, fresh);
+        const idx = st.users.findIndex((x) => x.key === key);
+        if (idx >= 0) st.users[idx] = fresh;
+        renderAll();
+        toast("Updated live!");
+      } catch (err) {
+        toast(`Update failed: ${err.message}`, true);
+      }
+    }
+
+    // FIXED v13.0: Fresh GET of payment & user record before Approve/Reject (zero double-credit or overwrite!)
+    async function handlePay(id, act) {
+      try {
+        const freshPay = await dbReq("GET", `sagar_studio/payment_requests/${id}`);
+        if (!freshPay || typeof freshPay !== "object") return toast("Payment request not found!", true);
+        if (freshPay.status !== "PENDING") {
+          const i = st.pays.findIndex((x) => x.id === id);
+          if (i >= 0) st.pays[i] = freshPay;
+          renderAll();
+          return toast(`Already ${freshPay.status}!`, true);
+        }
+        freshPay.status = act === "approve" ? "APPROVED" : "REJECTED";
+        if (act === "approve") freshPay.approvedAt = new Date().toLocaleString("en-IN");
+
+        await dbReq("PUT", `sagar_studio/payment_requests/${freshPay.id}`, freshPay);
+        if (freshPay.userKey) {
+          await dbReq("PUT", `sagar_studio/user_payments/${safeKey(freshPay.userKey)}/${freshPay.id}`, freshPay);
+        }
+
+        if (act === "approve" && freshPay.userKey) {
+          const sKey = safeKey(freshPay.userKey);
+          const freshUser = await dbReq("GET", `sagar_studio/users/${sKey}`);
+          if (freshUser && typeof freshUser === "object") {
+            if (freshPay.type === "scan_onetime") {
+              freshUser.scanAccess = "paid";
+              freshUser.scanOneTimePaidAt = new Date().toLocaleString("en-IN");
+              freshUser.permissions = freshUser.permissions || {};
+              freshUser.permissions.scanMode = "paid";
+            } else {
+              freshUser.creditMode = "limited";
+              freshUser.printCredits = Math.max(0, Number(freshUser.printCredits || 0)) + Math.max(0, Number(freshPay.credits || 0));
+            }
+            freshUser.amountPaid = Math.max(0, Number(freshUser.amountPaid || 0)) + Math.max(0, Number(freshPay.amount || 0));
+            freshUser.lastRenewYmd = todayYmd();
+            await dbReq("PUT", `sagar_studio/users/${sKey}`, freshUser);
+            const ui = st.users.findIndex((x) => x.key === freshUser.key);
+            if (ui >= 0) st.users[ui] = freshUser;
+          }
+        }
+
+        const pi = st.pays.findIndex((x) => x.id === id);
+        if (pi >= 0) st.pays[pi] = freshPay;
+        renderAll();
+        toast(act === "approve" ? "Payment approved & credits added!" : "Payment rejected.");
+      } catch (err) {
+        toast(`Payment action failed: ${err.message}`, true);
+      }
+    }
+
+    // Event delegation for Users, Payments, Tickets
+    $("usersList").onclick = (e) => {
+      const btn = e.target.closest("button[data-uact]");
+      if (!btn) return;
+      const act = btn.dataset.uact;
+      const k = btn.dataset.key;
+      if (act === "add20") mutateUser(k, (u) => { u.creditMode = "limited"; u.printCredits = Math.max(0, Number(u.printCredits || 0) + 20); });
+      else if (act === "sub10") mutateUser(k, (u) => { u.creditMode = "limited"; u.printCredits = Math.max(0, Number(u.printCredits || 0) - 10); });
+      else if (act === "renew30") mutateUser(k, (u) => { u.expiryYmd = addDaysYmd(u.expiryYmd > todayYmd() ? u.expiryYmd : todayYmd(), 30); u.lastRenewYmd = todayYmd(); });
+      else if (act === "block") mutateUser(k, (u) => { u.blocked = !u.blocked; });
+      else if (act === "resetpc") mutateUser(k, (u) => { u.lockedPcFp = ""; u.forceLogoutTs = Date.now(); });
+      else if (act === "logout") mutateUser(k, (u) => { u.forceLogoutTs = Date.now(); });
+      else if (act === "wa") {
+        const u = st.users.find((x) => x.key === k);
+        if (!u) return;
+        const p = normMob(u.phone);
+        const pinLine = u.pin ? `\nPIN: ${u.pin}` : "";
+        const txt = `Namaskar ${u.name},\nPrintSetu Login Details:\nMobile: ${u.phone}\nKey: ${u.key}${pinLine}\nValid Till: ${fmtYmd(u.expiryYmd)}\nCredits: ${u.printCredits}`;
+        window.open(`https://wa.me/${p ? "91" + p : ""}?text=${encodeURIComponent(txt)}`, "_blank");
+      }
+    };
+
+    $("payList").onclick = (e) => {
+      const btn = e.target.closest("button[data-pact]");
+      if (!btn) return;
+      btn.disabled = true;
+      handlePay(btn.dataset.pid, btn.dataset.pact).finally(() => { btn.disabled = false; });
+    };
+
+    $("tktList").onclick = async (e) => {
+      const btn = e.target.closest("button[data-tact]");
+      if (!btn) return;
+      if (btn.dataset.tact === "resolve") {
+        const t = st.tickets.find((x) => x.id === btn.dataset.tid);
+        if (!t) return;
+        try {
+          t.status = "RESOLVED";
+          await dbReq("PUT", `sagar_studio/support_tickets/${t.id}`, t);
+          renderAll();
+          toast("Ticket resolved!");
+        } catch (err) { toast(`Error: ${err.message}`, true); }
+      } else if (btn.dataset.tact === "wa") {
+        const p = normMob(btn.dataset.phone);
+        window.open(`https://wa.me/${p ? "91" + p : ""}?text=${encodeURIComponent(`Namaskar ${btn.dataset.name}, PrintSetu Support:`)}`, "_blank");
+      }
+    };
+
+    $("addUserBtn").onclick = async () => {
+      const phone = normMob($("nuPhone").value);
+      if (!phone) return toast("Enter valid 10-digit mobile!", true);
+      const name = ($("nuName").value || "").trim() || phone;
+      const days = Math.max(1, Math.round(Number($("nuDays").value || 30)));
+      const credits = Math.max(0, Math.round(Number($("nuCredits").value || 0)));
+      const amount = Math.max(0, Number($("nuAmount").value || 0));
+      const pin = ($("nuPin").value || "").trim();
+      const expYmd = addDaysYmd(todayYmd(), days);
+      const key = await makeDirectKey(expYmd, pin);
+      try {
+        // Collision guard: prevent silently overwriting an existing user with the same Direct Key!
+        const existing = await dbReq("GET", `sagar_studio/users/${safeKey(key)}`);
+        if (existing && typeof existing === "object" && existing.phone && existing.phone !== phone) {
+          return toast("Same key already exists! Enter a unique PIN or change Days.", true);
+        }
+        const rec = {
+          id: String(Date.now()),
+          name, loginUsername: phone, phone, pin,
+          deviceId: "DIRECT-LOGIN", key,
+          expiryYmd: expYmd, createdDateYmd: todayYmd(),
+          amountPaid: amount, printCredits: credits,
+          creditMode: "limited", printsUsed: 0, blocked: false,
+          permissions: { passport: true, pvc: true, printExport: true, aiApi: true, microXerox: true, scanMode: "global" }
+        };
+        await dbReq("PUT", `sagar_studio/users/${safeKey(key)}`, rec);
+        const ei = st.users.findIndex((x) => x.key === key);
+        if (ei >= 0) st.users[ei] = rec; else st.users.unshift(rec);
+        $("nuName").value = ""; $("nuPhone").value = ""; $("nuPin").value = "";
+        renderAll();
+        toast(`User saved (${credits} Cr)! Tap WA to share.`);
+      } catch (err) {
+        toast(`Add user failed: ${err.message}`, true);
+      }
+    };
+
+    $("saveMinRechargeBtn").onclick = async () => {
+      const minRs = Math.max(1, Math.min(50000, Math.round(Number($("minRechargeInp").value || 1))));
+      try {
+        const fresh = (await dbReq("GET", "sagar_studio/upi_config")) || {};
+        fresh.minRechargeRs = minRs;
+        await dbReq("PUT", "sagar_studio/upi_config", fresh);
+        st.upi = fresh;
+        $("minRechargeInp").value = String(minRs);
+        toast(`Minimum Recharge set to ₹${minRs}!`);
+      } catch (err) { toast(`Save failed: ${err.message}`, true); }
+    };
+
+    $("quickMaintToggle").onclick = async () => {
+      try {
+        const nextActive = !st.maint.active;
+        st.maint = { active: nextActive, messageEn: "Scheduled maintenance. Please try shortly.", messageMr: "Server dekhbhal suru ahe. Krupaya thodya velane try kara.", updatedAt: new Date().toLocaleString() };
+        await dbReq("PUT", "sagar_studio/maintenance", st.maint);
+        renderAll();
+        toast(st.maint.active ? "Maintenance ON!" : "Maintenance OFF!");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+
+    $("quickFreeToggle").onclick = async () => {
+      try {
+        const fresh = (await dbReq("GET", "sagar_studio/upi_config")) || {};
+        fresh.freeModeAllTools = !fresh.freeModeAllTools;
+        await dbReq("PUT", "sagar_studio/upi_config", fresh);
+        st.upi = fresh;
+        renderAll();
+        toast(st.upi.freeModeAllTools ? "Free Mode ON!" : "Paid Mode ON!");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+
+    async function setGlobalOtpPolicy(enabledBool) {
+      try {
+        const displayEmail = ($("otpDisplayEmailInp")?.value || st.otpPolicy?.displayEmail || "").trim().slice(0, 80);
+        const pol = {
+          gmailOtpRequired: Boolean(enabledBool),
+          displayEmail,
+          updatedAt: new Date().toLocaleString("en-IN"),
+          updatedBy: "mobile_admin"
+        };
+        await dbReq("PUT", "sagar_studio/admin_2fa_policy", pol);
+        st.otpPolicy = pol;
+        renderAll();
+        toast(enabledBool ? "Global Gmail OTP ON for ALL PCs!" : "Global Gmail OTP OFF.");
+      } catch (err) {
+        toast(`OTP policy failed: ${err.message}`, true);
+      }
+    }
+    $("quickOtpToggle").onclick = () => setGlobalOtpPolicy(!st.otpPolicy?.gmailOtpRequired);
+    $("otpPolicyOnBtn").onclick = () => setGlobalOtpPolicy(true);
+    $("otpPolicyOffBtn").onclick = () => setGlobalOtpPolicy(false);
+
+    $("maintOnBtn").onclick = async () => {
+      try {
+        st.maint = { active: true, messageEn: $("maintMsgEn").value.trim() || "Scheduled maintenance in progress.", messageMr: $("maintMsgMr").value.trim() || "Server dekhbhal suru ahe. Krupaya thodya velane try kara.", updatedAt: new Date().toLocaleString() };
+        await dbReq("PUT", "sagar_studio/maintenance", st.maint);
+        renderAll(); toast("Maintenance ON!");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+    $("maintOffBtn").onclick = async () => {
+      try {
+        st.maint = { active: false, messageEn: "", messageMr: "", updatedAt: new Date().toLocaleString() };
+        await dbReq("PUT", "sagar_studio/maintenance", st.maint);
+        renderAll(); toast("Maintenance OFF!");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+    $("pushUpdBtn").onclick = async () => {
+      const version = ($("updVer").value || "").trim();
+      const url = ($("updUrl").value || "").trim();
+      if (!version || !url) return toast("Enter version & URL!", true);
+      try {
+        st.upd = { active: true, version, url, note: ($("updNote").value || "").trim(), forceUpdate: $("updForce").value === "true", updatedAt: new Date().toLocaleString() };
+        await dbReq("PUT", "sagar_studio/app_update", st.upd);
+        toast(`Update v${version} pushed!`);
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+    $("clearUpdBtn").onclick = async () => {
+      try {
+        st.upd = { active: false, forceUpdate: false, version: "", url: "", note: "" };
+        await dbReq("PUT", "sagar_studio/app_update", st.upd);
+        toast("Update alert cleared.");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+    $("pushBcBtn").onclick = async () => {
+      const message = ($("bcMsg").value || "").trim();
+      if (!message) return toast("Enter broadcast message!", true);
+      try {
+        await dbReq("PUT", "sagar_studio/broadcast", { id: "BC-" + Date.now(), active: true, type: "info", message, time: new Date().toLocaleString() });
+        toast("Broadcast sent!");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+    $("clearBcBtn").onclick = async () => {
+      try {
+        await dbReq("PUT", "sagar_studio/broadcast", { active: false, message: "" });
+        toast("Broadcast cleared.");
+      } catch (err) { toast(`Error: ${err.message}`, true); }
+    };
+
+    $("userSearch").oninput = renderAll;
+    $("refreshAllBtn").onclick = () => syncAll(false);
+    $("connMode").onchange = updateConnLabels;
+    $("toggleSecretBtn").onclick = () => {
+      const inp = $("connSecret");
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+
+    $("connectBtn").onclick = async () => {
+      const errEl = $("connErr");
+      errEl.classList.add("hidden");
+      st.mode = $("connMode").value;
+      st.url = ($("connUrl").value || "").trim().replace(/\/+$/, "");
+      st.secret = ($("connSecret").value || "").trim();
+
+      if (!/^https:\/\/.+/i.test(st.url)) {
+        errEl.textContent = "Valid https:// URL taka (e.g. https://your-worker.workers.dev).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (st.mode === "proxy" && !st.secret) {
+        errEl.textContent = "APP_ADMIN_TOKEN takane garjeche aahe.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const btn = $("connectBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Connecting...";
+      try {
+        // throwOnErr = true -> wrong token or wrong URL strictly blocks dashboard access!
+        await syncAll(true);
+        localStorage.setItem(LS_KEY, JSON.stringify({ mode: st.mode, url: st.url, secret: st.secret }));
+        $("loginView").classList.add("hidden");
+        $("appView").classList.remove("hidden");
+        $("bottomNav").classList.remove("hidden");
+        $("refreshAllBtn").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+      } catch (err) {
+        errEl.textContent = `Connect failed: ${err.message}`;
+        errEl.classList.remove("hidden");
+        toast(`Connect failed: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 Connect & Open Control Panel";
+      }
+    };
+
+    $("logoutBtn").onclick = () => {
+      localStorage.removeItem(LS_KEY);
+      location.reload();
+    };
+
+    document.querySelectorAll("#bottomNav button").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("#bottomNav button").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${b.dataset.tab}`));
+      };
+    });
+
+    // Restore saved connection & sync labels immediately
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (saved?.url) {
+        $("connMode").value = saved.mode || "proxy";
+        $("connUrl").value = saved.url;
+        $("connSecret").value = saved.secret || "";
+      }
+    } catch {}
+    updateConnLabels();
+
+    // PWA Install prompt + Service Worker registration
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      _deferredInstall = e;
+      $("installBanner")?.classList.remove("hidden");
+    });
+    $("installAppBtn")?.addEventListener("click", async () => {
+      if (!_deferredInstall) return;
+      _deferredInstall.prompt();
+      await _deferredInstall.userChoice;
+      _deferredInstall = null;
+      $("installBanner")?.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
